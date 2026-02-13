@@ -1,4 +1,4 @@
-package org.example.fulkopingslibrary;
+package se.example.fulkopingslibrary;
 
 import java.io.*;
 
