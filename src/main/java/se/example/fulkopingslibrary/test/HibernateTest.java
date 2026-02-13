@@ -1,119 +1,79 @@
 package se.example.fulkopingslibrary.test;
 
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.cfg.Configuration;
 import se.example.fulkopingslibrary.model.Book;
-import se.example.fulkopingslibrary.model.Loan;
-import se.example.fulkopingslibrary.model.User;
 import se.example.fulkopingslibrary.model.MediaType;
 import se.example.fulkopingslibrary.model.Reservation;
+import se.example.fulkopingslibrary.model.User;
+import se.example.fulkopingslibrary.service.ReservationService;
+import se.example.fulkopingslibrary.util.HibernateUtil;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 public class HibernateTest {
     public static void main(String[] args) {
-        try (SessionFactory sessionFactory = new Configuration().configure().buildSessionFactory();
-             Session session = sessionFactory.openSession()) {
+        System.out.println("===== ReservationService Isolation Test =====");
 
-            System.out.println("Hibernate startade korrekt!");
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             session.beginTransaction();
 
-            // --- Skapa testanvändare om den inte finns ---
-            User u = session.get(User.class, 1);
-            if (u == null) {
-                u = new User();
-                u.setUsername("testuser");
-                u.setFullName("Test User");
-                u.setEmail("test@example.com");
-                u.setPasswordHash("password");
-                u.setRole("USER");
-                session.persist(u);
-                System.out.println("Skapade testanvändare.");
+            // Skapa testanvändare
+            User testUser = new User("resuser", "pass", "Reservation Tester", "res@example.com", "user");
+            session.save(testUser);
+
+            // Skapa mediakategori
+            MediaType mediaType = new MediaType();
+            mediaType.setName("Bok");
+            mediaType.setLoanDays(14);
+            session.save(mediaType);
+
+            // Skapa bok
+            Book book = new Book();
+            book.setTitle("Testbok Reservation");
+            book.setAuthor("Författare Res");
+            book.setAvailable(false); // måsta vara utlånad för att kunna reserveras
+            book.setMediaType(mediaType);
+            session.save(book);
+
+            // ===== CREATE Reservation =====
+            Reservation reservation = ReservationService.createReservation(session, testUser, book, 7);
+            if (reservation != null) {
+                System.out.println("createReservation: Reservation skapad för " + testUser.getUsername());
             }
 
-            // --- Skapa MediaType och testbok om den inte finns ---
-            Book b = session.get(Book.class, 1);
-            if (b == null) {
-                MediaType mt = new MediaType();
-                mt.setName("Bok");
-                mt.setLoanDays(14);
-                session.persist(mt);
-
-                b = new Book();
-                b.setTitle("Testbok");
-                b.setAuthor("Testförfattare");
-                b.setIsbn("1234567890");
-                b.setAvailable(true);
-                b.setMediaType(mt);
-                session.persist(b);
-                System.out.println("Skapade testbok med MediaType.");
+            // Försök skapa samma reservation igen (ska blockeras)
+            Reservation duplicate = ReservationService.createReservation(session, testUser, book, 7);
+            if (duplicate != null && duplicate.getId() == (reservation.getId())) {
+                System.out.println("createReservation: Dubbelbokning blockad korrekt");
             }
 
-            // --- Skapa reservation ---
-            Reservation r = new Reservation();
-            r.setUser(u);
-            r.setBook(b);
-            r.setActive(true);
-            r.setReservationDate(LocalDateTime.now());
-            r.setStartDate(LocalDateTime.now().plusDays(1));
-            r.setEndDate(LocalDate.now().plusDays(7));
-            r.setExpiryDate(LocalDate.now().plusDays(14));
-            session.persist(r);
-            System.out.println("Reservation skapad!");
+            // ===== READ User Reservations =====
+            List<Reservation> userReservations = ReservationService.getUserReservations(session, testUser);
+            System.out.println("getUserReservations: " + userReservations.size() + " reservation(er) hittade för " + testUser.getUsername());
 
-            // --- Skapa lån ---
-            Loan loan = new Loan();
-            loan.setUser(u);
-            loan.setBook(b);
-            loan.setLoanDate(LocalDate.now());
-            loan.setDueDate(LocalDate.now().plusDays(b.getMediaType().getLoanDays()));
-            loan.setReturnDate(null); // inte återlämnad än
-            session.persist(loan);
-            System.out.println("Lån skapad!");
+            // ===== READ Active Reservations for Media =====
+            List<Reservation> activeRes = ReservationService.getActiveReservations(session, book);
+            System.out.println("getActiveReservations: " + activeRes.size() + " aktiva reservationer för boken " + book.getTitle());
+
+            // ===== UPDATE - Extend Reservation =====
+            ReservationService.extendReservation(session, reservation, 3);
+            System.out.println("extendReservation: Reservation förlängd till " + reservation.getEndDate());
+
+            // ===== DELETE / Expire Reservation =====
+            ReservationService.expireReservation(session, reservation);
+            System.out.println("expireReservation: Reservation avslutad, aktiv = " + reservation.isActive());
+
+            // Kontrollera att inga aktiva reservationer finns kvar
+            List<Reservation> activeAfterExpire = ReservationService.getActiveReservations(session, book);
+            System.out.println("getActiveReservations efter expire: " + activeAfterExpire.size() + " aktiva reservationer");
+
+            // ===== DELETE Reservation helt =====
+            ReservationService.deleteReservation(session, reservation);
+            System.out.println("deleteReservation: Reservation borttagen helt från databasen");
 
             session.getTransaction().commit();
-
-            // --- Skriv ut böcker ---
-            List<Book> books = session.createQuery("from Book", Book.class).list();
-            System.out.println("\nBöcker och deras MediaType:");
-            for (Book book : books) {
-                MediaType mt = book.getMediaType();
-                System.out.println("Book: " + book.getTitle() +
-                        " | Available: " + book.isAvailable() +
-                        " | MediaType: " + (mt != null ? mt.getName() : "Ingen MediaType"));
-            }
-
-            // --- Skriv ut lån ---
-            List<Loan> loans = session.createQuery("from Loan", Loan.class).list();
-            System.out.println("\nLån och deras relationer:");
-            for (Loan l : loans) {
-                Book loanBook = l.getBook();
-                User loanUser = l.getUser();
-                System.out.println("Loan ID: " + l.getId() +
-                        " | Book: " + (loanBook != null ? loanBook.getTitle() : "Ingen bok") +
-                        " | User: " + (loanUser != null ? loanUser.getUsername() : "Ingen användare") +
-                        " | LoanDate: " + l.getLoanDate() +
-                        " | DueDate: " + l.getDueDate());
-            }
-
-            // --- Skriv ut reservationer ---
-            List<Reservation> reservations = session.createQuery("from Reservation", Reservation.class).list();
-            System.out.println("\nReservationer och deras relationer:");
-            for (Reservation reservation : reservations) {
-                Book resBook = reservation.getBook();
-                User resUser = reservation.getUser();
-                System.out.println("Reservation ID: " + reservation.getId() +
-                        " | Book: " + (resBook != null ? resBook.getTitle() : "Ingen bok") +
-                        " | User: " + (resUser != null ? resUser.getUsername() : "Ingen användare") +
-                        " | StartDate: " + reservation.getStartDate() +
-                        " | EndDate: " + reservation.getEndDate());
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
         }
+
+        System.out.println("===== ReservationService Isolation Test Klar =====");
     }
 }

@@ -12,29 +12,29 @@ import java.util.List;
 
 public class ReservationService {
 
-    // CREATE - reservera bok
-    public static Reservation reserveBook(Session session, User user, Book book, int days) {
-        // Kontrollera om användaren redan reserverat boken
-        String hql = "FROM Reservation r WHERE r.book = :book AND r.user = :user AND r.active = true";
+    // CREATE - skapa reservation för ett mediaobjekt
+    public static Reservation createReservation(Session session, User user, Book media, int days) {
+        // Kontrollera om användaren redan reserverat detta media
+        String hql = "FROM Reservation r WHERE r.book = :media AND r.user = :user AND r.active = true";
         List<Reservation> existing = session.createQuery(hql, Reservation.class)
-                .setParameter("book", book)
+                .setParameter("media", media)
                 .setParameter("user", user)
                 .list();
 
         if (!existing.isEmpty()) {
-            System.out.println("Du har redan reserverat denna bok.");
+            System.out.println("Du har redan en aktiv reservation för detta media.");
             return existing.get(0);
         }
 
-        // Kontrollera om boken är tillgänglig
-        if (book.isAvailable()) {
-            System.out.println("Boken är tillgänglig, behöver inte reserveras.");
+        // Om media är tillgängligt behöver det inte reserveras
+        if (media.isAvailable()) {
+            System.out.println("Media är tillgängligt, behöver inte reserveras.");
             return null;
         }
 
         // Skapa reservation
         Reservation reservation = new Reservation();
-        reservation.setBook(book);
+        reservation.setBook(media);
         reservation.setUser(user);
         reservation.setStartDate(LocalDateTime.now());
         reservation.setEndDate(LocalDate.now().plusDays(days));
@@ -52,23 +52,28 @@ public class ReservationService {
         return query.list();
     }
 
-    // READ - hämta alla aktiva reservationer för en bok
-    public static List<Reservation> getActiveReservationsForBook(Session session, Book book) {
-        String hql = "FROM Reservation r WHERE r.book = :book AND r.active = true";
+    // READ - hämta alla aktiva reservationer för ett mediaobjekt
+    public static List<Reservation> getActiveReservations(Session session, Book media) {
+        String hql = "FROM Reservation r WHERE r.book = :media AND r.active = true";
         Query<Reservation> query = session.createQuery(hql, Reservation.class);
-        query.setParameter("book", book);
+        query.setParameter("media", media);
         return query.list();
     }
 
-    // UPDATE - uppdatera reservation (t.ex. förlänga)
+    // UPDATE - förläng reservation
     public static void extendReservation(Session session, Reservation reservation, int extraDays) {
         reservation.setEndDate(reservation.getEndDate().plusDays(extraDays));
         session.update(reservation);
     }
 
-    // DELETE - ta bort reservation
-    public static void cancelReservation(Session session, Reservation reservation) {
+    // DELETE - avsluta reservation
+    public static void expireReservation(Session session, Reservation reservation) {
         reservation.setActive(false);
         session.update(reservation);
+    }
+
+    // Alternativ DELETE om man vill ta bort helt
+    public static void deleteReservation(Session session, Reservation reservation) {
+        session.remove(reservation);
     }
 }

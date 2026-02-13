@@ -15,10 +15,17 @@ public class UserService {
         System.out.println("Användare registrerad: " + username);
     }
 
-    // READ (by username)
+    // READ (username)
     public static User findByUsername(Session session, String username) {
         Query<User> query = session.createQuery("FROM User u WHERE u.username = :uname", User.class);
         query.setParameter("uname", username);
+        return query.uniqueResult();
+    }
+
+    // READ (ID)
+    public static User findById(Session session, int id) {
+        Query<User> query = session.createQuery("FROM User u WHERE u.id = :uid", User.class);
+        query.setParameter("uid", id);
         return query.uniqueResult();
     }
 
