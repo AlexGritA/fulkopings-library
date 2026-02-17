@@ -16,7 +16,7 @@
         </c:if>
         <form action="user" method="post">
             <input type="hidden" name="action" value="updateProfile">
-            <label>Fullständigt namn: <input type="text" name="fullName" value="${user.fullName}"></label><br>
+            <label>Fullständigt namn: <input type="text" name="fullName" valuneje="${user.fullName}"></label><br>
             <label>E-post: <input type="email" name="email" value="${user.email}"></label><br>
             <button type="submit">Uppdatera profil</button>
         </form>
