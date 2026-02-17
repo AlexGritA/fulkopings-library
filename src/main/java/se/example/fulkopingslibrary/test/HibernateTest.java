@@ -28,9 +28,11 @@ public class HibernateTest {
             session.save(mediaType);
 
             // Skapa bok
-            Book book = new Book();
-            book.setTitle("Testbok Reservation");
-            book.setAuthor("Författare Res");
+            String title = "Testbok Reservation";
+            String author = "Författare Res";
+            String isbn = "1234567890123";
+
+            Book book = new Book(title, true, author, isbn, mediaType);
             book.setAvailable(false); // måsta vara utlånad för att kunna reserveras
             book.setMediaType(mediaType);
             session.save(book);

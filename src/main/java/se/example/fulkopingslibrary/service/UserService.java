@@ -51,4 +51,10 @@ public class UserService {
         user.setEmail(email);
         session.update(user);
     }
+
+    // Hämta alla användare (för admin)
+    public static List<User> findAll(Session session) {
+        String hql = "FROM User u ORDER BY u.username";
+        return session.createQuery(hql, User.class).list();
+    }
 }

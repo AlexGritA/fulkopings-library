@@ -3,54 +3,33 @@ package se.example.fulkopingslibrary.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "book") // Tabell för böcker i biblioteket
-public class Book {
+@Table(name = "book") // Tabell för böcker
+public class Book extends Media {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-increment primärnyckel
-    private int id;
-
-    @Column(nullable = false) // Boktitel, får inte vara null
-    private String title;
-
-    @Column(nullable = false) // Författare, får inte vara null
+    @Column(nullable = false)
     private String author;
 
-    @Column(length = 13) // ISBN-nummer, max 13 tecken
+    @Column(length = 13)
     private String isbn;
 
-    @Column(nullable = false) // Om boken är tillgänglig för lån
-    private boolean available = true;
-
     @ManyToOne
-    @JoinColumn(name = "media_type_id", nullable = false) // FK till MediaType
+    @JoinColumn(name = "media_type_id", nullable = false)
     private MediaType mediaType;
 
-    public Book() {}
-
-    public Book(String title, String author, String isbn, boolean available, MediaType mediaType) {
-        this.title = title;
+    public Book(String title, boolean available, String author, String isbn, MediaType mediaType) {
+        super(title);
+        this.setAvailable(available);
         this.author = author;
         this.isbn = isbn;
-        this.available = available;
         this.mediaType = mediaType;
     }
 
     // Getters och setters
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-
     public String getAuthor() { return author; }
     public void setAuthor(String author) { this.author = author; }
 
     public String getIsbn() { return isbn; }
     public void setIsbn(String isbn) { this.isbn = isbn; }
-
-    public boolean isAvailable() { return available; }
-    public void setAvailable(boolean available) { this.available = available; }
 
     public MediaType getMediaType() { return mediaType; }
     public void setMediaType(MediaType mediaType) { this.mediaType = mediaType; }
