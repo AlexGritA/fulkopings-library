@@ -2,35 +2,38 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-  <title>Böcker</title>
+  <title>Media</title>
 </head>
 <body>
-<h1>Sökresultat / Alla böcker</h1>
 
-<form action="books" method="get">
-  <input type="text" name="q" placeholder="Sök efter titel eller författare">
+<h1>Alla media</h1>
+
+<form action="${pageContext.request.contextPath}/media" method="get">
+  <input type="text" name="q" placeholder="Sök efter titel">
   <button type="submit">Sök</button>
 </form>
 
-<c:if test="${not empty books}">
+<c:if test="${not empty media}">
   <ul>
-    <c:forEach var="book" items="${books}">
+    <c:forEach var="m" items="${media}">
       <li>
-        <a href="book?id=${book.id}">
-            ${book.title} – ${book.author}
+        <a href="${pageContext.request.contextPath}/media?id=${m.id}">
+            ${m.title}
         </a>
       </li>
     </c:forEach>
   </ul>
 </c:if>
 
-<c:if test="${empty books}">
-  <p>Inga böcker hittades.</p>
+<c:if test="${empty media}">
+  <p>Inga media hittades.</p>
 </c:if>
+
 <br>
-<br>
+
 <form action="${pageContext.request.contextPath}/index.jsp" method="get">
   <button type="submit">Tillbaka till startsidan</button>
 </form>
+
 </body>
 </html>

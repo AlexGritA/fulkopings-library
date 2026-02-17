@@ -6,11 +6,11 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.hibernate.Session;
-import se.example.fulkopingslibrary.model.Book;
-import se.example.fulkopingslibrary.model.User;
 import se.example.fulkopingslibrary.model.Loan;
-import se.example.fulkopingslibrary.service.BookService;
+import se.example.fulkopingslibrary.model.Media;
+import se.example.fulkopingslibrary.model.User;
 import se.example.fulkopingslibrary.service.LoanService;
+import se.example.fulkopingslibrary.service.MediaService;
 import se.example.fulkopingslibrary.util.HibernateUtil;
 
 import java.io.IOException;
@@ -20,39 +20,44 @@ public class LoanServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        String action = request.getParameter("action"); // "borrow" eller "return"
-        int bookId = Integer.parseInt(request.getParameter("bookId"));
+
+        String action = request.getParameter("action"); // "return" eller null
+        int mediaId = Integer.parseInt(request.getParameter("mediaId"));
 
         User currentUser = (User) request.getSession().getAttribute("user");
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             session.beginTransaction();
 
-            Book book = BookService.findById(session, bookId);
-            if (book == null) {
-                response.sendError(HttpServletResponse.SC_NOT_FOUND, "Boken finns inte.");
+            Media media = MediaService.findById(session, mediaId);
+            if (media == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND, "Media finns inte.");
                 return;
             }
 
             if ("return".equals(action)) {
-                Loan activeLoan = LoanService.getActiveLoanForBook(session, book);
+                Loan activeLoan = LoanService.getActiveLoanForMedia(session, media);
+
                 if (activeLoan != null && activeLoan.getUser().equals(currentUser)) {
                     LoanService.expireLoan(session, activeLoan);
-                    request.setAttribute("message", "Boken återlämnad!");
+                    request.setAttribute("message", "Återlämnad!");
                 } else {
-                    request.setAttribute("message", "Du kan inte återlämna denna bok.");
+                    request.setAttribute("message", "Du kan inte återlämna detta media.");
                 }
+
             } else {
                 // default = borrow
-                Loan newLoan = LoanService.createLoan(session, currentUser, book);
+                Loan newLoan = LoanService.createLoan(session, currentUser, media);
+
                 if (newLoan != null) {
-                    request.setAttribute("message", "Boken utlånad!");
+                    request.setAttribute("message", "Utlånad!");
                 } else {
-                    request.setAttribute("message", "Boken kunde inte lånas (kanske redan utlånad eller reserverad).");
+                    request.setAttribute("message", "Kunde inte lånas (kanske redan utlånad).");
                 }
             }
 
             session.getTransaction().commit();
+
         } catch (Exception e) {
             e.printStackTrace();
             request.setAttribute("message", "Fel uppstod: " + e.getMessage());
@@ -60,8 +65,9 @@ public class LoanServlet extends HttpServlet {
 
         // Skicka tillbaka till detaljvy
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            request.setAttribute("book", BookService.findById(session, bookId));
+            request.setAttribute("media", MediaService.findById(session, mediaId));
         }
+
         request.getRequestDispatcher("/WEB-INF/detail.jsp").forward(request, response);
     }
 }

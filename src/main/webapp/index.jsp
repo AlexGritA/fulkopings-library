@@ -16,14 +16,14 @@
 <h1>Välkommen till Fulköping Bibliotek!</h1>
 
 <!-- Sökformulär -->
-<form action="books" method="get">
+<form action="media" method="get">
     <label for="q">Sök efter böcker, författare eller ISBN:</label><br>
     <input type="text" id="q" name="q" placeholder="Sök...">
     <button type="submit">Sök</button>
 </form>
 
 <!-- Lista alla böcker -->
-<form action="books" method="get">
+<form action="media" method="get">
     <input type="hidden" name="action" value="list">
     <button type="submit">Visa alla böcker</button>
 </form>

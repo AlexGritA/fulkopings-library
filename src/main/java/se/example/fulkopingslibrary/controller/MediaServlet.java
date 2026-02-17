@@ -34,8 +34,8 @@ public class MediaServlet extends HttpServlet {
                 User user = (User) req.getSession().getAttribute("user");
                 if (user != null && media instanceof se.example.fulkopingslibrary.model.Book) {
                     // Kontrollera om boken är lånad av denna användare
-                    boolean loanedByUser = LoanService.getActiveLoanForBook(session, (se.example.fulkopingslibrary.model.Book) media) != null
-                            && LoanService.getActiveLoanForBook(session, (se.example.fulkopingslibrary.model.Book) media).getUser().getId() == user.getId();
+                    boolean loanedByUser = LoanService.getActiveLoanForMedia(session, (se.example.fulkopingslibrary.model.Book) media) != null
+                            && LoanService.getActiveLoanForMedia(session, (se.example.fulkopingslibrary.model.Book) media).getUser().getId() == user.getId();
                     req.setAttribute("loanedByUser", loanedByUser);
                 }
 

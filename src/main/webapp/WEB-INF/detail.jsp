@@ -1,44 +1,58 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+
 <html>
 <head>
-    <title>Detaljvy - ${book.title}</title>
+    <title>Detaljvy - ${media.title}</title>
 </head>
 <body>
-<h1>${book.title}</h1>
-<p><strong>Författare:</strong> ${book.author}</p>
-<p><strong>ISBN:</strong> ${book.isbn}</p>
-<p><strong>Typ:</strong> ${book.mediaType.name}</p>
-<p><strong>Tillgänglig:</strong> ${book.available ? "Ja" : "Nej"}</p>
+
+<h1>${media.title}</h1>
+
+<c:if test="${media.author != null}">
+    <p><strong>Författare:</strong> ${media.author}</p>
+</c:if>
+
+<c:if test="${media.isbn != null}">
+    <p><strong>ISBN:</strong> ${media.isbn}</p>
+</c:if>
+
+<p><strong>Typ:</strong> ${media.mediaType.name}</p>
+<p><strong>Tillgänglig:</strong> ${media.available ? "Ja" : "Nej"}</p>
 
 <c:choose>
-    <!-- Låna bok om tillgänglig -->
-    <c:when test="${book.available}">
-        <form action="loan" method="post">
-            <input type="hidden" name="bookId" value="${book.id}">
-            <button type="submit">Låna bok</button>
+
+    <!-- Låna om tillgänglig -->
+    <c:when test="${media.available}">
+        <form action="${pageContext.request.contextPath}/loan" method="post">
+            <input type="hidden" name="mediaId" value="${media.id}">
+            <button type="submit">Låna</button>
         </form>
     </c:when>
 
-    <!-- Återlämna bok om lånad av användaren -->
-    <c:when test="${!book.available && loanedByUser}">
-        <form action="loan" method="post">
-            <input type="hidden" name="bookId" value="${book.id}">
-            <button type="submit" name="action" value="return">Återlämna bok</button>
+    <!-- Återlämna om utlånad av användaren -->
+    <c:when test="${!media.available && loanedByUser}">
+        <form action="${pageContext.request.contextPath}/loan" method="post">
+            <input type="hidden" name="mediaId" value="${media.id}">
+            <button type="submit" name="action" value="return">Återlämna</button>
         </form>
     </c:when>
 
-    <!-- Reservera bok om utlånad av någon annan -->
+    <!-- Reservera om utlånad av någon annan -->
     <c:otherwise>
-        <form action="reservation" method="post">
-            <input type="hidden" name="bookId" value="${book.id}">
-            <button type="submit">Reservera bok</button>
+        <form action="${pageContext.request.contextPath}/reservation" method="post">
+            <input type="hidden" name="mediaId" value="${media.id}">
+            <button type="submit">Reservera</button>
         </form>
     </c:otherwise>
+
 </c:choose>
 
-<form action="${pageContext.request.contextPath}/index.jsp" method="get">
-    <button type="submit">Tillbaka till startsidan</button>
+<br>
+
+<form action="${pageContext.request.contextPath}/media" method="get">
+    <button type="submit">Tillbaka</button>
 </form>
+
 </body>
 </html>

@@ -16,6 +16,8 @@ public class Book extends Media {
     @JoinColumn(name = "media_type_id", nullable = false)
     private MediaType mediaType;
 
+    public Book() {}
+
     public Book(String title, boolean available, String author, String isbn, MediaType mediaType) {
         super(title);
         this.setAvailable(available);
