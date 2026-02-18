@@ -11,6 +11,7 @@ import se.example.fulkopingslibrary.model.Book;
 import se.example.fulkopingslibrary.model.Media;
 import se.example.fulkopingslibrary.model.MediaType;
 import se.example.fulkopingslibrary.model.User;
+import se.example.fulkopingslibrary.service.LoanService;
 import se.example.fulkopingslibrary.service.MediaService;
 import se.example.fulkopingslibrary.service.UserService;
 import se.example.fulkopingslibrary.util.HibernateUtil;
@@ -38,11 +39,6 @@ public class AdminServlet extends HttpServlet {
             hibSession.beginTransaction();
 
             switch (action != null ? action : "") {
-                case "listUsers":
-                    List<User> users = UserService.findAll(hibSession);
-                    request.setAttribute("users", users);
-                    break;
-
                 case "editBook":
                     String idParam = request.getParameter("id");
                     if (idParam != null) {
@@ -60,18 +56,47 @@ public class AdminServlet extends HttpServlet {
                     request.setAttribute("mediaTypes", mediaTypes);
                     break;
 
+                case "userLoans":
+                    // Hämta användar-id från request
+                    String userIdParam = request.getParameter("userId");
+                    if (userIdParam != null) {
+                        int userId = Integer.parseInt(userIdParam);
+                        User selectedUser = hibSession.get(User.class, userId);
+
+                        if (selectedUser != null) {
+                            // Hämta lån via LoanService
+                            request.setAttribute("selectedUser", selectedUser);
+                            request.setAttribute("activeLoans", LoanService.getActiveLoans(hibSession, selectedUser));
+                            request.setAttribute("loanHistory", LoanService.getLoanHistory(hibSession, selectedUser));
+                        } else {
+                            request.setAttribute("error", "Användaren finns inte.");
+                        }
+                    } else {
+                        request.setAttribute("error", "Ingen användare vald.");
+                    }
+                    break;
+
                 default:
                     List<Media> allMedia = MediaService.findAll(hibSession);
                     request.setAttribute("mediaList", allMedia);
+
+                    List<User> users = UserService.findAll(hibSession);
+                    request.setAttribute("users", users);
+                    break;
             }
 
             hibSession.getTransaction().commit();
             request.getRequestDispatcher("/WEB-INF/admin.jsp").forward(request, response);
 
         } catch (Exception e) {
-            e.printStackTrace();
-            request.setAttribute("error", "Fel: " + e.getMessage());
-            request.getRequestDispatcher("/WEB-INF/admin.jsp").forward(request, response);
+            // Logga internt
+            System.err.println("AdminServlet-fel: " + e.getMessage());
+
+            // Visa användarvänligt meddelande
+            request.getSession().setAttribute("error", "Ett fel uppstod. Försök igen.");
+
+            // Redirect så sidan inte fastnar
+            response.sendRedirect(request.getContextPath() + "/admin");
         }
     }
 
@@ -92,38 +117,46 @@ public class AdminServlet extends HttpServlet {
 
             switch (action != null ? action : "") {
                 case "saveBook":
-                    String idStr = request.getParameter("id");
-                    String title = request.getParameter("title");
-                    String author = request.getParameter("author");
-                    String isbn = request.getParameter("isbn");
-                    String mediaTypeIdStr = request.getParameter("mediaTypeId");
+                    try {
+                        String idStr = request.getParameter("id");
+                        String title = request.getParameter("title");
+                        String author = request.getParameter("author");
+                        String isbn = request.getParameter("isbn");
+                        String mediaTypeIdStr = request.getParameter("mediaTypeId");
 
-                    MediaType mediaType = hibSession.get(MediaType.class, Integer.parseInt(mediaTypeIdStr));
+                        MediaType mediaType = hibSession.get(MediaType.class, Integer.parseInt(mediaTypeIdStr));
 
-                    if (idStr == null || idStr.isEmpty()) {
-                        // Skapa ny bok
-                        Book newBook = new Book(title, true, author, isbn, mediaType);
-                        MediaService.saveOrUpdate(hibSession, newBook);
-                    } else {
-                        // Uppdatera befintlig bok
-                        int bookId = Integer.parseInt(idStr);
-                        Book existingBook = hibSession.get(Book.class, bookId);
-                        existingBook.setTitle(title);
-                        existingBook.setAuthor(author);
-                        existingBook.setIsbn(isbn);
-                        existingBook.setMediaType(mediaType);
-                        MediaService.saveOrUpdate(hibSession, existingBook);
+                        if (idStr == null || idStr.isEmpty()) {
+                            Book newBook = new Book(title, true, author, isbn, mediaType);
+                            MediaService.saveOrUpdate(hibSession, newBook);
+                            session.setAttribute("message", "Boken har lagts till!");
+                        } else {
+                            int bookId = Integer.parseInt(idStr);
+                            Book existingBook = hibSession.get(Book.class, bookId);
+                            existingBook.setTitle(title);
+                            existingBook.setAuthor(author);
+                            existingBook.setIsbn(isbn);
+                            existingBook.setMediaType(mediaType);
+                            MediaService.saveOrUpdate(hibSession, existingBook);
+                            session.setAttribute("message", "Boken har uppdaterats!");
+                        }
+                    } catch (Exception e) {
+                        session.setAttribute("error", "Fel vid sparande av bok: " + e.getMessage());
                     }
-
                     hibSession.getTransaction().commit();
                     response.sendRedirect(request.getContextPath() + "/admin");
                     return;
 
                 case "deleteBook":
-                    int delId = Integer.parseInt(request.getParameter("id"));
-                    Book delBook = hibSession.get(Book.class, delId);
-                    if (delBook != null) {
-                        MediaService.delete(hibSession, delBook);
+                    try {
+                        int delId = Integer.parseInt(request.getParameter("id"));
+                        Book delBook = hibSession.get(Book.class, delId);
+                        if (delBook != null) {
+                            MediaService.delete(hibSession, delBook);
+                            session.setAttribute("message", "Boken har tagits bort!");
+                        }
+                    } catch (Exception e) {
+                        session.setAttribute("error", "Fel vid borttagning av bok: " + e.getMessage());
                     }
                     hibSession.getTransaction().commit();
                     response.sendRedirect(request.getContextPath() + "/admin");
@@ -134,9 +167,9 @@ public class AdminServlet extends HttpServlet {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
-            request.setAttribute("error", "Fel: " + e.getMessage());
-            request.getRequestDispatcher("/WEB-INF/admin.jsp").forward(request, response);
+            // Om något allvarligt går fel
+            session.setAttribute("error", "Ett oväntat fel inträffade: " + e.getMessage());
+            response.sendRedirect(request.getContextPath() + "/admin");
         }
     }
 }
