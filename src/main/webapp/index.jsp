@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -22,20 +23,32 @@
     <button type="submit">Sök</button>
 </form>
 
-<!-- Lista alla böcker -->
-<form action="media" method="get">
-    <button type="submit">Visa alla böcker</button>
-</form>
+<!-- Lista alla böcker – bara synligt om användaren är inloggad -->
+<c:if test="${not empty sessionScope.user}">
+    <form action="media" method="get">
+        <button type="submit">Visa alla böcker</button>
+    </form>
+</c:if>
 
-<!-- Navigering för login/registrera -->
+<!-- Navigering för login/registrera eller logout -->
 <div class="nav-buttons">
-    <form action="user" method="get" style="display:inline;">
-        <button type="submit" name="action" value="login">Logga in</button>
-    </form>
+    <c:choose>
+        <c:when test="${not empty sessionScope.user}">
+            <form action="user" method="post" style="display:inline;">
+                <input type="hidden" name="action" value="logout">
+                <button type="submit">Logga ut</button>
+            </form>
+        </c:when>
+        <c:otherwise>
+            <form action="user" method="get" style="display:inline;">
+                <button type="submit" name="action" value="login">Logga in</button>
+            </form>
 
-    <form action="user" method="get" style="display:inline;">
-        <button type="submit" name="action" value="register">Registrera</button>
-    </form>
+            <form action="user" method="get" style="display:inline;">
+                <button type="submit" name="action" value="register">Registrera</button>
+            </form>
+        </c:otherwise>
+    </c:choose>
 </div>
 
 </body>

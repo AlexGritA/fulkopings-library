@@ -96,7 +96,7 @@ public class UserServlet extends HttpServlet {
                     User newUser = UserService.register(hibernateSession, fullName, regUsername, email, regPassword);
                     if (newUser != null) {
                         httpSession.setAttribute("user", newUser);
-                        response.sendRedirect("media");
+                        response.sendRedirect("index.jsp");
                     } else {
                         request.setAttribute("error", "Registreringen misslyckades (användarnamn/epost upptaget)");
                         request.getRequestDispatcher("/WEB-INF/register.jsp").forward(request, response);

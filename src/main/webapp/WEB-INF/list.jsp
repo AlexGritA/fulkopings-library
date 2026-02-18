@@ -25,10 +25,6 @@
   </ul>
 </c:if>
 
-<c:if test="${empty media}">
-  <p>Inga media hittades.</p>
-</c:if>
-
 <br>
 
 <form action="${pageContext.request.contextPath}/index.jsp" method="get">
