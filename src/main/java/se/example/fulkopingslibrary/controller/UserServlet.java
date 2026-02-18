@@ -73,11 +73,18 @@ public class UserServlet extends HttpServlet {
 
                     if (user != null) {
                         httpSession.setAttribute("user", user);
-                        response.sendRedirect("media");
+                        response.sendRedirect("index.jsp");
                     } else {
                         request.setAttribute("error", "Fel användarnamn eller lösenord");
-                        request.getRequestDispatcher("/WEB-INF/user.jsp").forward(request, response);
+                        request.getRequestDispatcher("/WEB-INF/login.jsp").forward(request, response);
                     }
+                    break;
+
+                case "logout":
+                    if (request.getSession(false) != null) {
+                        request.getSession().invalidate(); // loggar ut
+                    }
+                    response.sendRedirect("index.jsp");
                     break;
 
                 case "register":
@@ -92,7 +99,7 @@ public class UserServlet extends HttpServlet {
                         response.sendRedirect("media");
                     } else {
                         request.setAttribute("error", "Registreringen misslyckades (användarnamn/epost upptaget)");
-                        request.getRequestDispatcher("/WEB-INF/user.jsp").forward(request, response);
+                        request.getRequestDispatcher("/WEB-INF/register.jsp").forward(request, response);
                     }
                     break;
 

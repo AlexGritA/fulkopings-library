@@ -22,7 +22,9 @@ public class MediaServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
             String idParam = req.getParameter("id");
+            String q = req.getParameter("q");
 
             if (idParam != null) {
                 // Detaljvy
@@ -30,22 +32,30 @@ public class MediaServlet extends HttpServlet {
                 Media media = MediaService.findById(session, mediaId);
                 req.setAttribute("media", media);
 
-                // Kontrollera om användaren är inloggad
                 User user = (User) req.getSession().getAttribute("user");
                 if (user != null && media instanceof se.example.fulkopingslibrary.model.Book) {
-                    // Kontrollera om boken är lånad av denna användare
-                    boolean loanedByUser = LoanService.getActiveLoanForMedia(session, (se.example.fulkopingslibrary.model.Book) media) != null
-                            && LoanService.getActiveLoanForMedia(session, (se.example.fulkopingslibrary.model.Book) media).getUser().getId() == user.getId();
+                    boolean loanedByUser =
+                            LoanService.getActiveLoanForMedia(session, media) != null
+                                    && LoanService.getActiveLoanForMedia(session, media).getUser().getId() == user.getId();
+
                     req.setAttribute("loanedByUser", loanedByUser);
                 }
 
                 req.getRequestDispatcher("/WEB-INF/detail.jsp").forward(req, resp);
-            } else {
-                // Lista alla media
-                List<Media> mediaList = MediaService.findAll(session);
-                req.setAttribute("mediaList", mediaList);
-                req.getRequestDispatcher("/WEB-INF/list.jsp").forward(req, resp);
+                return;
             }
+
+            // Lista / sök
+            List<Media> mediaList;
+
+            if (q != null && !q.trim().isEmpty()) {
+                mediaList = MediaService.searchByTitle(session, q);
+            } else {
+                mediaList = MediaService.findAll(session);
+            }
+
+            req.setAttribute("mediaList", mediaList);
+            req.getRequestDispatcher("/WEB-INF/list.jsp").forward(req, resp);
         }
     }
 }

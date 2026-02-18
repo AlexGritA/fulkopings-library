@@ -8,14 +8,14 @@
 
 <h1>Alla media</h1>
 
-<form action="${pageContext.request.contextPath}/media" method="get">
+<form action="${pageContext.request.contextPath}/mediaList" method="get">
   <input type="text" name="q" placeholder="Sök efter titel">
   <button type="submit">Sök</button>
 </form>
 
-<c:if test="${not empty media}">
+<c:if test="${not empty mediaList}">
   <ul>
-    <c:forEach var="m" items="${media}">
+    <c:forEach var="m" items="${mediaList}">
       <li>
         <a href="${pageContext.request.contextPath}/media?id=${m.id}">
             ${m.title}

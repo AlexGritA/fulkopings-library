@@ -24,7 +24,6 @@
 
 <!-- Lista alla böcker -->
 <form action="media" method="get">
-    <input type="hidden" name="action" value="list">
     <button type="submit">Visa alla böcker</button>
 </form>
 
