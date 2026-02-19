@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.hibernate.Session;
+import se.example.fulkopingslibrary.model.Book;
 import se.example.fulkopingslibrary.model.Media;
 import se.example.fulkopingslibrary.model.User;
 import se.example.fulkopingslibrary.service.LoanService;
@@ -27,17 +28,24 @@ public class MediaServlet extends HttpServlet {
             String q = req.getParameter("q");
 
             if (idParam != null) {
-                // Detaljvy
+                // -----------------------------
+                // Detaljvy för ett enskilt media
+                // -----------------------------
                 int mediaId = Integer.parseInt(idParam);
                 Media media = MediaService.findById(session, mediaId);
+
+                if (media == null) {
+                    resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Media finns inte.");
+                    return;
+                }
+
                 req.setAttribute("media", media);
 
+                // Kolla om användaren har ett aktivt lån
                 User user = (User) req.getSession().getAttribute("user");
-                if (user != null && media instanceof se.example.fulkopingslibrary.model.Book) {
-                    boolean loanedByUser =
-                            LoanService.getActiveLoanForMedia(session, media) != null
-                                    && LoanService.getActiveLoanForMedia(session, media).getUser().getId() == user.getId();
-
+                if (user != null && media instanceof Book) {
+                    var activeLoan = LoanService.getActiveLoanForMedia(session, media);
+                    boolean loanedByUser = activeLoan != null && activeLoan.getUser().getId() == user.getId();
                     req.setAttribute("loanedByUser", loanedByUser);
                 }
 
@@ -45,16 +53,22 @@ public class MediaServlet extends HttpServlet {
                 return;
             }
 
-            // Lista / sök
+            // -----------------------------
+            // Lista / sök media
+            // -----------------------------
             List<Media> mediaList;
-
             if (q != null && !q.trim().isEmpty()) {
-                mediaList = MediaService.searchByTitle(session, q);
+                mediaList = MediaService.searchByTitle(session, q.trim());
             } else {
                 mediaList = MediaService.findAll(session);
             }
 
             req.setAttribute("mediaList", mediaList);
+            req.getRequestDispatcher("/WEB-INF/list.jsp").forward(req, resp);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            req.setAttribute("errorMessage", "Fel vid hämtning av media: " + e.getMessage());
             req.getRequestDispatcher("/WEB-INF/list.jsp").forward(req, resp);
         }
     }
