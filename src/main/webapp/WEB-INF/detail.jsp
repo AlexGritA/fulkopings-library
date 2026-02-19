@@ -22,7 +22,7 @@
 
 <c:choose>
 
-    <!-- Låna om tillgänglig -->
+    <%-- Låna om tillgänglig --%>
     <c:when test="${media.available}">
         <form action="${pageContext.request.contextPath}/loan" method="post">
             <input type="hidden" name="mediaId" value="${media.id}">
@@ -30,7 +30,7 @@
         </form>
     </c:when>
 
-    <!-- Återlämna om utlånad av användaren -->
+    <%-- Återlämna om utlånad av användaren --%>
     <c:when test="${!media.available && loanedByUser}">
         <form action="${pageContext.request.contextPath}/loan" method="post">
             <input type="hidden" name="mediaId" value="${media.id}">
@@ -38,7 +38,7 @@
         </form>
     </c:when>
 
-    <!-- Reservera om utlånad av någon annan -->
+    <%-- Reservera om utlånad av någon annan --%>
     <c:otherwise>
         <form action="${pageContext.request.contextPath}/reservation" method="post">
             <input type="hidden" name="mediaId" value="${media.id}">
