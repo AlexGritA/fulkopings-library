@@ -29,9 +29,54 @@
   <button type="submit">Uppdatera profil</button>
 </form>
 
+<%-- Aktiva lån (Status) --%>
+<h2>Mina aktiva lån</h2>
+<c:choose>
+  <c:when test="${empty activeLoans}">
+    <p>Du har inga aktiva lån.</p>
+  </c:when>
+  <c:otherwise>
+    <table border="1">
+      <tr><th>Titel</th><th>Lånat</th><th>Återlämnas senast</th></tr>
+      <c:forEach var="loan" items="${activeLoans}">
+        <tr>
+          <td>${loan.media.title}</td>
+          <td>${loan.loanDate}</td>
+          <td>${loan.dueDate}</td>
+        </tr>
+      </c:forEach>
+    </table>
+  </c:otherwise>
+</c:choose>
+
+<%-- Historik --%>
+<h2>Lånehistorik</h2>
+<c:choose>
+  <c:when test="${empty loanHistory}">
+    <p>Ingen historik ännu.</p>
+  </c:when>
+  <c:otherwise>
+    <table border="1">
+      <tr><th>Titel</th><th>Lånat</th><th>Återlämnat</th></tr>
+      <c:forEach var="loan" items="${loanHistory}">
+        <tr>
+          <td>${loan.media.title}</td>
+          <td>${loan.loanDate}</td>
+          <td>${loan.returnDate != null ? loan.returnDate : "Ej återlämnad"}</td>
+        </tr>
+      </c:forEach>
+    </table>
+  </c:otherwise>
+</c:choose>
+
 <br>
-<a href="books">Tillbaka till boklistan</a>
-<br>
-<a href="user?action=logout">Logga ut</a>
+<form action="${pageContext.request.contextPath}/index.jsp" method="get" style="display:inline;">
+  <button type="submit">Tillbaka till startsidan</button>
+</form>
+
+<form action="user" method="get" style="display:inline;">
+  <button type="submit" name="action" value="logout">Logga ut</button>
+</form>
+
 </body>
 </html>

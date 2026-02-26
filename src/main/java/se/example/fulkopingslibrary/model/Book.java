@@ -12,10 +12,6 @@ public class Book extends Media {
     @Column(length = 13)
     private String isbn;
 
-    @ManyToOne
-    @JoinColumn(name = "media_type_id", nullable = false)
-    private MediaType mediaType;
-
     public Book() {}
 
     public Book(String title, boolean available, String author, String isbn, MediaType mediaType) {
@@ -23,7 +19,7 @@ public class Book extends Media {
         this.setAvailable(available);
         this.author = author;
         this.isbn = isbn;
-        this.mediaType = mediaType;
+        this.setMediaType(mediaType);
     }
 
     // Getters och setters
@@ -32,7 +28,4 @@ public class Book extends Media {
 
     public String getIsbn() { return isbn; }
     public void setIsbn(String isbn) { this.isbn = isbn; }
-
-    public MediaType getMediaType() { return mediaType; }
-    public void setMediaType(MediaType mediaType) { this.mediaType = mediaType; }
 }

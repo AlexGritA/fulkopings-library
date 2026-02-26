@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.hibernate.Session;
 import se.example.fulkopingslibrary.model.User;
+import se.example.fulkopingslibrary.service.LoanService;
 import se.example.fulkopingslibrary.service.UserService;
 import se.example.fulkopingslibrary.util.HibernateUtil;
 
@@ -34,9 +35,13 @@ public class UserServlet extends HttpServlet {
                 break;
 
             case "profile":
-                HttpSession session = request.getSession(false); // false = returnerar null om ingen session finns
+                HttpSession session = request.getSession(false);
                 User currentUser = session != null ? (User) session.getAttribute("user") : null;
                 if (currentUser != null) {
+                    try (Session hibSession = HibernateUtil.getSessionFactory().openSession()) {
+                        request.setAttribute("activeLoans", LoanService.getActiveLoans(hibSession, currentUser));
+                        request.setAttribute("loanHistory", LoanService.getLoanHistory(hibSession, currentUser));
+                    }
                     request.setAttribute("user", currentUser);
                     request.getRequestDispatcher("/WEB-INF/profile.jsp").forward(request, response);
                 } else {
@@ -58,6 +63,7 @@ public class UserServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
         String action = request.getParameter("action");
 
         HttpSession httpSession = request.getSession(); // Servlet session
@@ -108,9 +114,7 @@ public class UserServlet extends HttpServlet {
                     if (currentUser != null) {
                         String updatedName = request.getParameter("fullName");
                         String updatedEmail = request.getParameter("email");
-
                         UserService.updateProfile(hibernateSession, currentUser, updatedName, updatedEmail);
-
                         httpSession.setAttribute("user", currentUser);
                         request.setAttribute("message", "Profil uppdaterad!");
                         request.setAttribute("user", currentUser);

@@ -27,7 +27,7 @@ public class AdminServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession();
         User currentUser = (User) session.getAttribute("user");
-
+        System.out.println("DEBUG role: " + (currentUser != null ? currentUser.getRole() : "null"));
         if (currentUser == null || !"ADMIN".equalsIgnoreCase(currentUser.getRole())) {
             response.sendRedirect(request.getContextPath() + "/user?action=login");
             return;
@@ -48,11 +48,7 @@ public class AdminServlet extends HttpServlet {
                     }
 
                     // Hämta unika MediaType för dropdown i admin.jsp
-                    List<MediaType> mediaTypes = MediaService.findAll(hibSession).stream()
-                            .filter(m -> m instanceof Book)
-                            .map(Media::getMediaType)
-                            .distinct()
-                            .collect(Collectors.toList());
+                    List<MediaType> mediaTypes = hibSession.createQuery("FROM MediaType", MediaType.class).list();
                     request.setAttribute("mediaTypes", mediaTypes);
                     break;
 
@@ -77,8 +73,8 @@ public class AdminServlet extends HttpServlet {
                     break;
 
                 default:
-                    List<Media> allMedia = MediaService.findAll(hibSession);
-                    request.setAttribute("mediaList", allMedia);
+                    List<Book> allBooks = hibSession.createQuery("FROM Book b ORDER BY b.title", Book.class).list();
+                    request.setAttribute("mediaList", allBooks);
 
                     List<User> users = UserService.findAll(hibSession);
                     request.setAttribute("users", users);
@@ -152,6 +148,16 @@ public class AdminServlet extends HttpServlet {
                         int delId = Integer.parseInt(request.getParameter("id"));
                         Book delBook = hibSession.get(Book.class, delId);
                         if (delBook != null) {
+
+                            // Delete reservations first
+                            hibSession.createMutationQuery("DELETE FROM Reservation r WHERE r.book.id = :id")
+                                    .setParameter("id", delId)
+                                    .executeUpdate();
+
+                            // Delete loans
+                            hibSession.createMutationQuery("DELETE FROM Loan l WHERE l.media.id = :id")
+                                    .setParameter("id", delId)
+                                    .executeUpdate();
                             MediaService.delete(hibSession, delBook);
                             session.setAttribute("message", "Boken har tagits bort!");
                         }
@@ -161,9 +167,6 @@ public class AdminServlet extends HttpServlet {
                     hibSession.getTransaction().commit();
                     response.sendRedirect(request.getContextPath() + "/admin");
                     return;
-
-                default:
-                    response.sendRedirect(request.getContextPath() + "/admin");
             }
 
         } catch (Exception e) {

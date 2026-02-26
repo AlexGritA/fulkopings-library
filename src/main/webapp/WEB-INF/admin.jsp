@@ -8,7 +8,7 @@
 </head>
 <body>
 
-<h1>Admin-panel</h1>
+<h1>Admin</h1>
 
 <!-- ========================= -->
 <!-- FEL / MEDDELANDEN -->
@@ -31,6 +31,7 @@
 <h2>${book != null ? "Redigera bok" : "Lägg till ny bok"}</h2>
 <form action="${pageContext.request.contextPath}/admin" method="post">
   <input type="hidden" name="action" value="saveBook">
+  <input type="hidden" name="mediaTypeId" value="1">
 
   <c:if test="${book != null}">
     <input type="hidden" name="id" value="${book.id}">
@@ -54,18 +55,6 @@
   </label>
   <br><br>
 
-  <label>
-    MediaType:
-    <select name="mediaTypeId" required>
-      <c:forEach var="mt" items="${mediaTypes}">
-        <option value="${mt.id}" <c:if test="${book != null && book.mediaType.id == mt.id}">selected</c:if>>
-            ${mt.name}
-        </option>
-      </c:forEach>
-    </select>
-  </label>
-  <br><br>
-
   <button type="submit">${book != null ? "Spara ändringar" : "Lägg till bok"}</button>
 </form>
 
@@ -74,7 +63,7 @@
 <!-- ========================= -->
 <!-- LISTA MEDIA -->
 <!-- ========================= -->
-<h2>Alla media</h2>
+<h2>All media</h2>
 
 <c:if test="${empty mediaList}">
   <p>Inga media hittades.</p>
@@ -97,7 +86,6 @@
         <td>${m.mediaType.name}</td>
         <td>${m.available ? "Ja" : "Nej"}</td>
         <td>
-          <c:if test="${m.class.simpleName == 'Book'}">
             <a href="${pageContext.request.contextPath}/admin?action=editBook&id=${m.id}">Redigera</a>
             &nbsp;|&nbsp;
             <form action="${pageContext.request.contextPath}/admin" method="post" style="display:inline;">
@@ -105,10 +93,6 @@
               <input type="hidden" name="id" value="${m.id}">
               <button type="submit">Ta bort</button>
             </form>
-          </c:if>
-          <c:if test="${m.class.simpleName != 'Book'}">
-            (ej bok)
-          </c:if>
         </td>
       </tr>
     </c:forEach>

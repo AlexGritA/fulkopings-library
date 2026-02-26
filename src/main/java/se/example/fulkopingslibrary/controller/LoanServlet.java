@@ -29,7 +29,11 @@ public class LoanServlet extends HttpServlet {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             session.beginTransaction();
 
-            Media media = MediaService.findById(session, mediaId);
+            Media media = session.createQuery(
+                            "SELECT m FROM Media m JOIN FETCH m.mediaType WHERE m.id = :id", Media.class)
+                    .setParameter("id", mediaId)
+                    .uniqueResult();
+
             if (media == null) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "Media finns inte.");
                 return;
@@ -38,7 +42,7 @@ public class LoanServlet extends HttpServlet {
             if ("return".equals(action)) {
                 Loan activeLoan = LoanService.getActiveLoanForMedia(session, media);
 
-                if (activeLoan != null && activeLoan.getUser().equals(currentUser)) {
+                if (activeLoan != null && activeLoan.getUser().getId() == currentUser.getId()) {
                     LoanService.expireLoan(session, activeLoan);
                     request.setAttribute("message", "Återlämnad!");
                 } else {
@@ -65,7 +69,18 @@ public class LoanServlet extends HttpServlet {
 
         // Skicka tillbaka till detaljvy
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            request.setAttribute("media", MediaService.findById(session, mediaId));
+            Media updatedMedia = session.createQuery(
+                            "SELECT m FROM Media m JOIN FETCH m.mediaType WHERE m.id = :id", Media.class)
+                    .setParameter("id", mediaId)
+                    .uniqueResult();
+            request.setAttribute("media", updatedMedia);
+
+            // ADD THIS — set loanedByUser so the correct button shows
+            if (updatedMedia != null && currentUser != null) {
+                var activeLoan = LoanService.getActiveLoanForMedia(session, updatedMedia);
+                boolean loanedByUser = activeLoan != null && activeLoan.getUser().getId() == currentUser.getId();
+                request.setAttribute("loanedByUser", loanedByUser);
+            }
         }
 
         request.getRequestDispatcher("/WEB-INF/detail.jsp").forward(request, response);

@@ -26,14 +26,26 @@
 <!-- Lista alla böcker – bara synligt om användaren är inloggad -->
 <c:if test="${not empty sessionScope.user}">
     <form action="media" method="get">
-        <button type="submit">Visa alla böcker</button>
+        <button type="submit">Visa all media</button>
     </form>
 </c:if>
 
 <!-- Navigering för login/registrera eller logout -->
+<!-- Navigering för login/registrera eller logout -->
 <div class="nav-buttons">
     <c:choose>
         <c:when test="${not empty sessionScope.user}">
+            <form action="user" method="get" style="display:inline;">
+                <button type="submit" name="action" value="profile">Min profil</button>
+            </form>
+
+            <c:if test="${sessionScope.user.role == 'ADMIN'}">
+                <form action="admin" method="get" style="display:inline;">
+                    <button type="submit">Admin</button>
+                </form>
+            </c:if>
+            <br>
+            <br>
             <form action="user" method="post" style="display:inline;">
                 <input type="hidden" name="action" value="logout">
                 <button type="submit">Logga ut</button>
@@ -50,6 +62,5 @@
         </c:otherwise>
     </c:choose>
 </div>
-
 </body>
 </html>

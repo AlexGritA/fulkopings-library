@@ -27,7 +27,9 @@
         <!-- Annoterade klasser -->
         <mapping class="se.example.fulkopingslibrary.model.User"/>
         <mapping class="se.example.fulkopingslibrary.model.MediaType"/>
+        <mapping class="se.example.fulkopingslibrary.model.Media"/>
         <mapping class="se.example.fulkopingslibrary.model.Book"/>
+        <mapping class="se.example.fulkopingslibrary.model.OtherMedia"/>
         <mapping class="se.example.fulkopingslibrary.model.Loan"/>
         <mapping class="se.example.fulkopingslibrary.model.Reservation"/>
 

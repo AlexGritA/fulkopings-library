@@ -37,11 +37,14 @@ public class MediaService {
 
     // Skapa eller uppdatera media
     public static void saveOrUpdate(Session session, Media media) {
-        session.saveOrUpdate(media);
+        if (media.getId() == 0) {
+            session.persist(media);
+        } else {
+            session.merge(media);
+        }
     }
 
-    // Ta bort media
     public static void delete(Session session, Media media) {
-        session.delete(media);
+        session.remove(session.contains(media) ? media : session.merge(media));
     }
 }

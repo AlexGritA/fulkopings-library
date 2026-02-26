@@ -7,6 +7,11 @@
 </head>
 <body>
 
+<%-- Säkerhetscheck --%>
+<c:if test="${media == null}">
+    <p>Media hittades inte.</p>
+</c:if>
+
 <h1>${media.title}</h1>
 
 <c:if test="${media.author != null}">
@@ -24,10 +29,19 @@
 
     <%-- Låna om tillgänglig --%>
     <c:when test="${media.available}">
-        <form action="${pageContext.request.contextPath}/loan" method="post">
-            <input type="hidden" name="mediaId" value="${media.id}">
-            <button type="submit">Låna</button>
-        </form>
+        <c:choose>
+            <c:when test="${sessionScope.user != null}">
+                <form action="${pageContext.request.contextPath}/loan" method="post">
+                    <input type="hidden" name="mediaId" value="${media.id}">
+                    <button type="submit">Låna</button>
+                </form>
+            </c:when>
+            <c:otherwise>
+                <form action="${pageContext.request.contextPath}/user" method="get" style="display:inline;">
+                    <button type="submit" name="action" value="login">Logga in för att låna</button>
+                </form>
+            </c:otherwise>
+        </c:choose>
     </c:when>
 
     <%-- Återlämna om utlånad av användaren --%>
@@ -48,11 +62,18 @@
 
 </c:choose>
 
+<c:if test="${message != null}">
+    <p><strong>${message}</strong></p>
+</c:if>
+
+<br>
 <br>
 
-<form action="${pageContext.request.contextPath}/media" method="get">
-    <button type="submit">Tillbaka</button>
-</form>
+<c:if test="${sessionScope.user != null}">
+    <form action="user" method="get" style="display:inline;">
+        <button type="submit" name="action" value="profile">Min profil</button>
+    </form>
+</c:if>
 
 </body>
 </html>

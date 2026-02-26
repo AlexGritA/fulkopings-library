@@ -1,6 +1,7 @@
 package se.example.fulkopingslibrary.model;
 
 import jakarta.persistence.*;
+import jakarta.persistence.FetchType;
 import java.time.LocalDateTime;
 
 @Entity
@@ -21,7 +22,7 @@ public abstract class Media {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name="media_type_id", nullable=false)
     private MediaType mediaType;
 
@@ -30,6 +31,7 @@ public abstract class Media {
 
     public Media(String title) {
         this.title = title;
+        this.available = true;
     }
 
     // Getters och setters

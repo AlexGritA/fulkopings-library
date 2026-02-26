@@ -2,11 +2,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-  <title>Alla media</title>
+  <title>All media</title>
 </head>
 <body>
 
-<h1>Alla media</h1>
+<h1>All media</h1>
 
 <form action="${pageContext.request.contextPath}/media" method="get">
   <input type="text" name="q" placeholder="Sök efter titel">

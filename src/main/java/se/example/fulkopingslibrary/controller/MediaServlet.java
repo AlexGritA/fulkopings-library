@@ -43,7 +43,7 @@ public class MediaServlet extends HttpServlet {
 
                 // Kolla om användaren har ett aktivt lån
                 User user = (User) req.getSession().getAttribute("user");
-                if (user != null && media instanceof Book) {
+                if (user != null) {
                     var activeLoan = LoanService.getActiveLoanForMedia(session, media);
                     boolean loanedByUser = activeLoan != null && activeLoan.getUser().getId() == user.getId();
                     req.setAttribute("loanedByUser", loanedByUser);
