@@ -1,0 +1,22 @@
+version: '3.8'
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: bibliotek
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: password123
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./bibliotek.sql:/docker-entrypoint-initdb.d/bibliotek.sql
+
+  app:
+    image: fulkopingslibrary
+    ports:
+      - "8082:8080"
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
