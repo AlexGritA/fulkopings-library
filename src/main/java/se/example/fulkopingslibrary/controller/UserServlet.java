@@ -79,7 +79,7 @@ public class UserServlet extends HttpServlet {
 
                     if (user != null) {
                         httpSession.setAttribute("user", user);
-                        response.sendRedirect("index.jsp");
+                        response.sendRedirect(request.getContextPath() + "/index.jsp");
                     } else {
                         request.setAttribute("error", "Fel användarnamn eller lösenord");
                         request.getRequestDispatcher("/WEB-INF/login.jsp").forward(request, response);

@@ -31,7 +31,6 @@
 </c:if>
 
 <!-- Navigering för login/registrera eller logout -->
-<!-- Navigering för login/registrera eller logout -->
 <div class="nav-buttons">
     <c:choose>
         <c:when test="${not empty sessionScope.user}">
