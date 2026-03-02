@@ -15,6 +15,7 @@ import se.example.fulkopingslibrary.service.LoanService;
 import se.example.fulkopingslibrary.service.MediaService;
 import se.example.fulkopingslibrary.service.UserService;
 import se.example.fulkopingslibrary.util.HibernateUtil;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.io.IOException;
 import java.util.List;
@@ -27,7 +28,6 @@ public class AdminServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession();
         User currentUser = (User) session.getAttribute("user");
-        System.out.println("DEBUG role: " + (currentUser != null ? currentUser.getRole() : "null"));
         if (currentUser == null || !"ADMIN".equalsIgnoreCase(currentUser.getRole())) {
             response.sendRedirect(request.getContextPath() + "/user?action=login");
             return;
@@ -70,6 +70,25 @@ public class AdminServlet extends HttpServlet {
                     } else {
                         request.setAttribute("error", "Ingen användare vald.");
                     }
+                    break;
+
+                case "searchUsers":
+                    String q = request.getParameter("q");
+                    List<User> searchResults = (q != null && !q.isEmpty())
+                            ? UserService.search(hibSession, q)
+                            : UserService.findAll(hibSession);
+                    request.setAttribute("users", searchResults);
+                    request.setAttribute("searchQuery", q);
+                    request.setAttribute("mediaList", hibSession.createQuery("FROM Book b ORDER BY b.title", Book.class).list());
+                    break;
+
+                case "editUser":
+                    String uid = request.getParameter("id");
+                    if (uid != null) {
+                        request.setAttribute("editUser", hibSession.get(User.class, Integer.parseInt(uid)));
+                    }
+                    request.setAttribute("mediaList", hibSession.createQuery("FROM Book b ORDER BY b.title", Book.class).list());
+                    request.setAttribute("users", UserService.findAll(hibSession));
                     break;
 
                 default:
@@ -163,6 +182,58 @@ public class AdminServlet extends HttpServlet {
                         }
                     } catch (Exception e) {
                         session.setAttribute("error", "Fel vid borttagning av bok: " + e.getMessage());
+                    }
+                    hibSession.getTransaction().commit();
+                    response.sendRedirect(request.getContextPath() + "/admin");
+                    return;
+
+                case "saveUser":
+                    try {
+                        String uidStr = request.getParameter("id");
+                        String fullName = request.getParameter("fullName");
+                        String username = request.getParameter("username");
+                        String email = request.getParameter("email");
+                        String role = request.getParameter("role");
+                        String password = request.getParameter("password");
+
+                        if (uidStr == null || uidStr.isEmpty()) {
+                            User created = UserService.createUser(hibSession, fullName, username, email, password, role);
+                            if (created == null) {
+                                session.setAttribute("error", "Användarnamn eller e-post finns redan.");
+                            } else {
+                                session.setAttribute("message", "Användaren har skapats!");
+                            }
+                        } else {
+                            User existing = hibSession.get(User.class, Integer.parseInt(uidStr));
+                            existing.setFullName(fullName);
+                            existing.setUsername(username);
+                            existing.setEmail(email);
+                            existing.setRole(role);
+                            if (password != null && !password.isEmpty()) {
+                                existing.setPasswordHash(BCrypt.hashpw(password, BCrypt.gensalt()));
+                            }
+                            hibSession.update(existing);
+                            session.setAttribute("message", "Användaren har uppdaterats!");
+                        }
+                    } catch (Exception e) {
+                        session.setAttribute("error", "Fel vid sparande av användare: " + e.getMessage());
+                    }
+                    hibSession.getTransaction().commit();
+                    response.sendRedirect(request.getContextPath() + "/admin");
+                    return;
+
+                case "deleteUser":
+                    try {
+                        int delUserId = Integer.parseInt(request.getParameter("id"));
+                        User loggedInUser = (User) session.getAttribute("user");
+                        if (delUserId == loggedInUser.getId()) {
+                            session.setAttribute("error", "Du kan inte radera dig själv!");
+                        } else {
+                            UserService.delete(hibSession, delUserId);
+                            session.setAttribute("message", "Användaren har tagits bort!");
+                        }
+                    } catch (Exception e) {
+                        session.setAttribute("error", "Fel vid borttagning av användare: " + e.getMessage());
                     }
                     hibSession.getTransaction().commit();
                     response.sendRedirect(request.getContextPath() + "/admin");

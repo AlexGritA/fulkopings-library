@@ -57,4 +57,39 @@ public class UserService {
         String hql = "FROM User u ORDER BY u.username";
         return session.createQuery(hql, User.class).list();
     }
+
+    // Sök användare
+    public static List<User> search(Session session, String query) {
+        String hql = "FROM User u WHERE u.username LIKE :q OR u.email LIKE :q OR u.fullName LIKE :q ORDER BY u.username";
+        return session.createQuery(hql, User.class)
+                .setParameter("q", "%" + query + "%")
+                .list();
+    }
+
+    // Skapa användare
+    public static User createUser(Session session, String fullName, String username, String email, String password, String role) {
+        String hql = "FROM User u WHERE u.username = :username OR u.email = :email";
+        List<User> existing = session.createQuery(hql, User.class)
+                .setParameter("username", username)
+                .setParameter("email", email)
+                .list();
+        if (!existing.isEmpty()) return null;
+
+        User user = new User();
+        user.setFullName(fullName);
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setPasswordHash(BCrypt.hashpw(password, BCrypt.gensalt()));
+        user.setRole(role);
+        session.save(user);
+        return user;
+    }
+
+    public static void delete(Session session, int userId) {
+        User user = session.get(User.class, userId);
+        if (user != null) {
+            session.delete(user);
+        }
+    }
+
 }

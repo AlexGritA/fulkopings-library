@@ -106,20 +106,50 @@
 <!-- ========================= -->
 <h2>Alla användare</h2>
 
+<!-- Sök användare -->
+<form action="${pageContext.request.contextPath}/admin" method="get" style="margin-bottom:10px;">
+  <input type="hidden" name="action" value="searchUsers">
+  <input type="text" name="q" value="${searchQuery}" placeholder="Sök användare...">
+  <button type="submit">Sök</button>
+</form>
+
+<!-- Skapa / Redigera användare -->
+<h3>${editUser != null ? 'Redigera användare' : 'Skapa ny användare'}</h3>
+<form action="${pageContext.request.contextPath}/admin" method="post">
+  <input type="hidden" name="action" value="saveUser">
+  <c:if test="${editUser != null}">
+    <input type="hidden" name="id" value="${editUser.id}">
+  </c:if>
+  <label>Namn: <input type="text" name="fullName" value="${editUser.fullName}" required></label><br><br>
+  <label>Användarnamn: <input type="text" name="username" value="${editUser.username}" required></label><br><br>
+  <label>Email: <input type="text" name="email" value="${editUser.email}" required></label><br><br>
+  <label>Lösenord: <input type="password" name="password" placeholder="${editUser != null ? 'Lämna tomt för att behålla' : ''}"></label><br><br>
+  <label>Roll:
+    <select name="role">
+      <option value="USER" ${editUser.role == 'USER' ? 'selected' : ''}>USER</option>
+      <option value="ADMIN" ${editUser.role == 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+    </select>
+  </label><br><br>
+  <button type="submit">${editUser != null ? 'Spara ändringar' : 'Skapa användare'}</button>
+</form>
+<br>
+<c:if test="${editUser != null}">
+  <form action="${pageContext.request.contextPath}/admin" method="post" style="display:inline;">
+    <input type="hidden" name="action" value="deleteUser">
+    <input type="hidden" name="id" value="${editUser.id}">
+    <button type="submit" onclick="return confirm('Är du säker?')">Ta bort användare</button>
+  </form>
+</c:if>
+<br>
+<!-- Användartabell -->
 <c:if test="${empty users}">
   <p>Inga användare hittades.</p>
 </c:if>
-
 <c:if test="${not empty users}">
   <table border="1" cellpadding="6">
     <tr>
-      <th>ID</th>
-      <th>Användarnamn</th>
-      <th>Email</th>
-      <th>Roll</th>
-      <th>Lån</th>
+      <th>ID</th><th>Användarnamn</th><th>Email</th><th>Roll</th><th>Åtgärder</th>
     </tr>
-
     <c:forEach var="user" items="${users}">
       <tr>
         <td>${user.id}</td>
@@ -127,16 +157,14 @@
         <td>${user.email}</td>
         <td>${user.role}</td>
         <td>
-          <a href="${pageContext.request.contextPath}/admin?action=userLoans&userId=${user.id}">
-            Visa lån
-          </a>
+          <a href="${pageContext.request.contextPath}/admin?action=editUser&id=${user.id}">Redigera</a>
+          &nbsp;|&nbsp;
+          <a href="${pageContext.request.contextPath}/admin?action=userLoans&userId=${user.id}">Visa lån</a>
         </td>
       </tr>
     </c:forEach>
   </table>
 </c:if>
-
-<hr>
 
 <!-- ========================= -->
 <!-- VISA LÅN FÖR VALD USER -->
