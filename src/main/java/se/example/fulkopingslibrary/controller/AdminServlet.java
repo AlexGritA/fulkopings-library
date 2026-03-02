@@ -27,8 +27,13 @@ public class AdminServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession();
+
         User currentUser = (User) session.getAttribute("user");
-        if (currentUser == null || !"ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+        System.out.println("DEBUG - currentUser: " + currentUser);
+        if (currentUser != null) {
+            System.out.println("DEBUG - role: " + currentUser.getRole());
+        }
+            if (currentUser == null || !"ADMIN".equalsIgnoreCase(currentUser.getRole())) {
             response.sendRedirect(request.getContextPath() + "/user?action=login");
             return;
         }
