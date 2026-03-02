@@ -77,7 +77,7 @@ https://hub.docker.com/r/alexiuslll/fulkopingslibrary
 
 ## Deployad applikation
 
-[länk till deployad app]
+https://fulkopingslibrary-latest-7z0a.onrender.com/
 
 ## Testanvändare
 

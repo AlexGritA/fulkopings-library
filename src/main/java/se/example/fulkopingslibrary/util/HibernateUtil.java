@@ -10,10 +10,18 @@ public class HibernateUtil {
         try {
             Configuration configuration = new Configuration().configure();
 
-            String dbHost = System.getenv("DB_HOST");
+            String dbHost = System.getenv("MYSQLHOST");
+            String dbPort = System.getenv("MYSQLPORT");
+            String dbName = System.getenv("MYSQLDATABASE");
+            String dbUser = System.getenv("MYSQLUSER");
+            String dbPass = System.getenv("MYSQLPASSWORD");
+
             if (dbHost != null && !dbHost.isEmpty()) {
-                String url = "jdbc:mysql://" + dbHost + ":3306/bibliotek?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+                String url = "jdbc:mysql://" + dbHost + ":" + dbPort + "/" + dbName
+                        + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
                 configuration.setProperty("hibernate.connection.url", url);
+                configuration.setProperty("hibernate.connection.username", dbUser);
+                configuration.setProperty("hibernate.connection.password", dbPass);
             }
 
             return configuration.buildSessionFactory();
