@@ -78,7 +78,6 @@ public class UserServlet extends HttpServlet {
                     User user = UserService.authenticate(hibernateSession, username, password);
 
                     if (user != null) {
-                        System.out.println("DEBUG LOGIN - username: " + user.getUsername() + " role: " + user.getRole());
                         httpSession.setAttribute("user", user);
                         response.sendRedirect(request.getContextPath() + "/index.jsp");
                     } else {
@@ -86,7 +85,7 @@ public class UserServlet extends HttpServlet {
                         request.getRequestDispatcher("/WEB-INF/login.jsp").forward(request, response);
                     }
                     break;
-                    
+
                 case "logout":
                     if (request.getSession(false) != null) {
                         request.getSession().invalidate(); // loggar ut

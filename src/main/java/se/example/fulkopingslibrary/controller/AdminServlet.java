@@ -8,7 +8,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.hibernate.Session;
 import se.example.fulkopingslibrary.model.Book;
-import se.example.fulkopingslibrary.model.Media;
 import se.example.fulkopingslibrary.model.MediaType;
 import se.example.fulkopingslibrary.model.User;
 import se.example.fulkopingslibrary.service.LoanService;
@@ -29,11 +28,8 @@ public class AdminServlet extends HttpServlet {
         HttpSession session = request.getSession();
 
         User currentUser = (User) session.getAttribute("user");
-        System.out.println("DEBUG - currentUser: " + currentUser);
-        if (currentUser != null) {
-            System.out.println("DEBUG - role: " + currentUser.getRole());
-        }
-            if (currentUser == null || !"ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+
+        if (currentUser == null || !"ADMIN".equalsIgnoreCase(currentUser.getRole())) {
             response.sendRedirect(request.getContextPath() + "/user?action=login");
             return;
         }
@@ -246,7 +242,7 @@ public class AdminServlet extends HttpServlet {
             }
 
         } catch (Exception e) {
-            // Om något allvarligt går fel
+            // Om något går fel
             session.setAttribute("error", "Ett oväntat fel inträffade: " + e.getMessage());
             response.sendRedirect(request.getContextPath() + "/admin");
         }
